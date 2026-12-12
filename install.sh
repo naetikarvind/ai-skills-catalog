@@ -41,6 +41,12 @@ claude mcp add --transport http openart https://mcp.openart.ai/mcp -s user || tr
 claude mcp add --transport http kittl https://mcp.kittl.com/mcp -s user || true
 claude mcp add playwright -s user -- npx -y @playwright/mcp@latest || true
 
+echo "==> Registering dev-tooling MCP servers (repomix, browser-use, markitdown, rea)"
+claude mcp add repomix -s user -- npx -y repomix --mcp || true
+claude mcp add browser-use -s user -- uvx browser-use --cli-mcp || true
+claude mcp add markitdown -s user -- uvx markitdown-mcp || true
+claude mcp add rea -s user -- npx -y rea-agents mcp || true
+
 echo
 echo "==> Done."
 echo "    - Skills installed to: $SKILLS_DIR"

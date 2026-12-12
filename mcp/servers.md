@@ -19,9 +19,17 @@ directly with the `claude` CLI.
 | `openart` | http | `https://mcp.openart.ai/mcp` |
 | `kittl` | http | `https://mcp.kittl.com/mcp` |
 | `playwright` | stdio | `npx -y @playwright/mcp@latest` |
+| `repomix` | stdio | `npx -y repomix --mcp` |
+| `browser-use` | stdio | `uvx browser-use --cli-mcp` |
+| `markitdown` | stdio | `uvx markitdown-mcp` |
+| `rea` | stdio | `npx -y rea-agents mcp` |
 
 Each of these will prompt for its own sign-in/OAuth on first use where the
 service requires an account — that's expected and happens outside this repo.
+The last four are general dev-tooling servers (outside the original UI/UX/
+React/backend scope); see
+[`../catalog/dev-tooling-mcp.md`](../catalog/dev-tooling-mcp.md) for what
+each does and why a fifth candidate (`tokensave`) was deliberately left out.
 
 ## Machine-specific (not auto-installed — shown here as a template only)
 

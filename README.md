@@ -1,7 +1,8 @@
-# AI Skills & Connectors Catalog — UI/UX, React, Backend
+# AI Skills & Connectors Catalog — UI/UX, React, Backend, Dev Tooling
 
 A catalog **and installer** for Claude Code skills and MCP connectors
-relevant to UI/UX design, React component libraries, and backend frameworks.
+relevant to UI/UX design, React component libraries, backend frameworks, and
+a handful of general dev-tooling MCP servers.
 
 ## Install — single command
 
@@ -41,6 +42,9 @@ your Claude session afterward to pick them up.
   - [`catalog/react-component-libraries.md`](catalog/react-component-libraries.md)
   - [`catalog/backend-frameworks.md`](catalog/backend-frameworks.md)
   - [`catalog/mcp-connectors.md`](catalog/mcp-connectors.md)
+  - [`catalog/dev-tooling-mcp.md`](catalog/dev-tooling-mcp.md) — repomix,
+    browser-use, markitdown, rea, and a few related repos that turned out
+    to be reference lists or plain libraries rather than installable servers
 
 ## Why not vendor everything?
 
