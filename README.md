@@ -1,57 +1,60 @@
 # AI Skills & Connectors Catalog — UI/UX, React, Backend
 
-A curated catalog of Claude Code skills and MCP connectors relevant to:
+A catalog **and installer** for Claude Code skills and MCP connectors
+relevant to UI/UX design, React component libraries, and backend frameworks.
 
-- **UI/UX design** — visual design, design systems, accessibility, motion
-- **React component libraries** — React Bits, Radix, React Three Fiber, shadcn/ui
-- **Backend frameworks** — API design, DDD/CQRS, Java/Spring, serverless platforms
-
-This is a reference + install-script repo, not a dump of private session
-state. It does two things:
-
-1. **Catalogs** what's already available as a Claude Code skill or MCP
-   connector in these three domains (`catalog/*.md`), so you know what you
-   already have without re-discovering it each session.
-2. **Installs** the subset of these that are genuinely GitHub-hosted and
-   cloneable/`npx skills add`-able (`scripts/*.sh`) — most plugin-bundled
-   skills and MCP connectors aren't files to fetch; they're already live if
-   the matching plugin/connector is enabled.
-
-## Contents
-
-- [`catalog/ui-ux-design.md`](catalog/ui-ux-design.md)
-- [`catalog/react-component-libraries.md`](catalog/react-component-libraries.md)
-- [`catalog/backend-frameworks.md`](catalog/backend-frameworks.md)
-- [`catalog/mcp-connectors.md`](catalog/mcp-connectors.md)
-- [`scripts/install-ui-ux.sh`](scripts/install-ui-ux.sh)
-- [`scripts/install-react-libs.sh`](scripts/install-react-libs.sh)
-- [`scripts/install-backend.sh`](scripts/install-backend.sh)
-
-## Usage
+## Install — single command
 
 ```bash
-# Review a script before running it — these clone repos and run npx/npm/pip.
-cat scripts/install-ui-ux.sh
-bash scripts/install-ui-ux.sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/naetikarvind/ai-skills-catalog/master/install.sh)"
 ```
+
+or, from a local clone:
 
 ```bash
-bash scripts/install-react-libs.sh
-bash scripts/install-backend.sh
+git clone https://github.com/naetikarvind/ai-skills-catalog.git
+cd ai-skills-catalog
+bash install.sh
 ```
 
-## Why not just dump "everything installed"?
+This installs the vendored skills (below) into `~/.claude/skills/` and
+registers the portable MCP servers (below) with the `claude` CLI. Restart
+your Claude session afterward to pick them up.
 
-Most of what's active in a given Claude Code session (connector auth,
-deferred MCP tool schemas, plugin internals) is session/runtime state, not a
-portable file. It can't be meaningfully "put in a repo," and copying it out
-would mostly mean exposing session/auth internals for no benefit. What *is*
-portable and useful is cataloged here: skill names + what they do, plus
-real GitHub sources for the pieces that are actually clone/install-able.
+## What's actually in this repo
+
+- **`skills/`** — four skills vendored **in full**, each one carrying an
+  explicit license (MIT/Apache-2.0) that permits redistribution. See
+  [`skills/README.md`](skills/README.md) for exactly which, and why the
+  other ~80 skills seen on the source device are *not* bundled here
+  (no license/attribution found on them — see that file for the full
+  reasoning).
+- **`mcp/`** — the local MCP server registrations found on the source
+  device (`~/.claude.json` → `mcpServers`), with no tokens/paths included.
+  [`mcp/servers.md`](mcp/servers.md) lists what's portable (auto-installed),
+  what's machine-specific (template only), and what's actually an
+  account-level plugin connector rather than a local server.
+- **`catalog/`** — descriptions (not file copies) of every other
+  skill/connector relevant to UI/UX, React, and backend work that this
+  device had enabled, for reference:
+  - [`catalog/ui-ux-design.md`](catalog/ui-ux-design.md)
+  - [`catalog/react-component-libraries.md`](catalog/react-component-libraries.md)
+  - [`catalog/backend-frameworks.md`](catalog/backend-frameworks.md)
+  - [`catalog/mcp-connectors.md`](catalog/mcp-connectors.md)
+
+## Why not vendor everything?
+
+Most of a Claude session's active skills/connectors are either (a) live
+MCP connections or account-level plugins with no portable "file" at all, or
+(b) skill content with no bundled license or attribution, so their
+redistribution terms are unknown. Bulk-copying unlicensed third-party
+content into a public repo isn't something this repo does by default — only
+the four skills with an explicit permissive license are vendored as real
+files; everything else is documented, not copied. See
+[`skills/README.md`](skills/README.md) for the specifics.
 
 ## Scope note
 
-This catalog reflects what was visible in one Claude Code session on
-2026-12-11. Plugin/skill availability varies by account and installed
-marketplace — treat the catalog files as a snapshot to refresh periodically,
-not a permanent inventory.
+This catalog reflects what was visible on one device/account on
+2026-12-12. Skill/connector availability varies by account and installed
+marketplace — treat it as a snapshot to refresh periodically.

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "motionsites": { "type": "http", "url": "https://studio.motionsites.ai/api/mcp" },
+    "onepagelove": { "type": "http", "url": "https://api.onepagelove.com/mcp" },
+    "openart": { "type": "http", "url": "https://mcp.openart.ai/mcp" },
+    "kittl": { "type": "http", "url": "https://mcp.kittl.com/mcp" },
+    "playwright": { "type": "stdio", "command": "npx", "args": ["-y", "@playwright/mcp@latest"] }
+  }
+}
