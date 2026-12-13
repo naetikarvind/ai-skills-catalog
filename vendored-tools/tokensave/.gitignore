@@ -1,0 +1,34 @@
+/target
+# scripts/win-stress.ps1 builds into a separate target dir so a native Windows
+# run does not invalidate a WSL/Linux build of the same working tree.
+/target-win*
+.DS_Store
+.codegraph
+.tokensave
+.mcp.json
+.claude/
+docs/superpowers
+/local-only
+.worktrees
+.agents/
+.codex/
+.rtk/
+.sentrux/
+cache/
+generated-illustrations/
+*.log
+*~
+*#
+
+core
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Serena MCP local project cache (never ship)
+.serena/
+
+#markdown docs for devel
+reasoning/
+reasoning/**

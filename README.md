@@ -18,18 +18,26 @@ cd ai-skills-catalog
 bash install.sh
 ```
 
-This installs the vendored skills (below) into `~/.claude/skills/` and
-registers the portable MCP servers (below) with the `claude` CLI. Restart
-your Claude session afterward to pick them up.
+This single command installs every skill in `skills/` into
+`~/.claude/skills/` **and** registers every portable MCP server below
+(general-purpose ones plus the four dev-tooling ones) with the `claude`
+CLI, in one run. Restart your Claude session afterward to pick them up.
 
 ## What's actually in this repo
 
-- **`skills/`** — four skills vendored **in full**, each one carrying an
-  explicit license (MIT/Apache-2.0) that permits redistribution. See
+- **`skills/`** — eight skills vendored **in full**, each one carrying an
+  explicit license (MIT/Apache-2.0) that permits redistribution, or
+  originally authored for this repo. See
   [`skills/README.md`](skills/README.md) for exactly which, and why the
   other ~80 skills seen on the source device are *not* bundled here
   (no license/attribution found on them — see that file for the full
   reasoning).
+- **`vendored-tools/`** — full upstream source (pinned to a commit, no
+  `.git` history) for the nine dev-tooling projects behind the catalog
+  entries and skills above, kept as a reference snapshot rather than
+  something `install.sh` copies anywhere. See
+  [`vendored-tools/README.md`](vendored-tools/README.md) for the license
+  and commit of each.
 - **`mcp/`** — the local MCP server registrations found on the source
   device (`~/.claude.json` → `mcpServers`), with no tokens/paths included.
   [`mcp/servers.md`](mcp/servers.md) lists what's portable (auto-installed),

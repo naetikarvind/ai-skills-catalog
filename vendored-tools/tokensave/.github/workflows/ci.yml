@@ -1,0 +1,309 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    # `master` keeps CI running on pull requests opened before the default
+    # branch was renamed to `main`, including the rename itself. GitHub
+    # retargets them to `main` after the rename; drop `master` then.
+    branches: [main, master]
+  # Manual runs skip change detection and execute every job.
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # New main pushes must not cancel verification already running (#883).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "2"
+  RUST_TEST_THREADS: "2"
+
+jobs:
+  # Each job below runs only when a file it depends on changed (#895), so a
+  # docs-only change starts no Rust build. Jobs skipped through `if:` report
+  # as skipped, which `CI OK` treats as passing.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists PR files through the API
+    outputs:
+      fmt: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.fmt == 'true') }}
+      check: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.check == 'true') }}
+      clippy: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.clippy == 'true') }}
+      test: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.test == 'true') }}
+      pi: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.pi == 'true') }}
+      agent_bench: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.agent_bench == 'true') }}
+      caveman_bench: ${{ steps.noncode.outputs.skip_checks != 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.caveman_bench == 'true') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # A change that touches no code (documentation, or a release PR that
+      # bumps only the crate version) skips every gated job: the code it
+      # ships was already tested when it merged. See the script for the
+      # exact rules. Any other change goes through the filters below.
+      - id: noncode
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: bash .github/scripts/non-code-only.sh "$BASE" HEAD >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          filters: |
+            ci: &ci
+              - '.github/workflows/ci.yml'
+            toolchain: &toolchain
+              - 'rust-toolchain.toml'
+            cargo: &cargo
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - '.cargo/**'
+              - 'build.rs'
+              # Modules build.rs includes with #[path].
+              - 'build/**'
+              - 'vendor/**'
+            # Library and binaries, including files pulled in with include_*!
+            # (src/resources/**, pi_extension.ts, the default bench queries).
+            lib: &lib
+              - 'src/**'
+
+            # rustfmt formats Rust sources only; a toolchain bump changes rustfmt.
+            fmt:
+              - *ci
+              - *toolchain
+              - '**/*.rs'
+            # MSRV `cargo check` builds no test, bench or example targets and
+            # pins its own toolchain.
+            check:
+              - *ci
+              - *cargo
+              - *lib
+            # `--all-targets` adds tests, benches and examples. Fixture-only
+            # changes are left to the test jobs.
+            clippy:
+              - *ci
+              - *toolchain
+              - *cargo
+              - *lib
+              - 'tests/**/*.rs'
+              - 'examples/**'
+            # Full test matrix and feature tiers. Tests read fixtures through
+            # include_str! and CARGO_MANIFEST_DIR, and env_var_namespace_test
+            # scans every Rust source in the repository.
+            test:
+              - *ci
+              - *toolchain
+              - *cargo
+              - *lib
+              - 'tests/**'
+              - 'examples/**'
+              - '**/*.rs'
+              - 'scripts/upgrade-windows.ps1'
+            pi:
+              - *ci
+              - 'src/agents/integrations/pi_extension.ts'
+              - 'tests/pi_extension_test.mjs'
+              - 'src/agents/integrations/kilo_plugin.ts'
+              - 'tests/kilo_plugin_test.mjs'
+            agent_bench:
+              - *ci
+              - 'scripts/agent-bench/**'
+            caveman_bench:
+              - *ci
+              - 'scripts/caveman_bench/**'
+
+  test:
+    name: Test ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            runner: ubuntu-latest
+          - name: Windows
+            runner: windows-latest
+
+    steps: &workspace-test-steps
+      - uses: actions/checkout@v5
+
+      # The Linux runner ships with ~10 GB free, which our 713 MB cache restore
+      # plus the cargo target dir (34 tree-sitter parsers compiled in) can
+      # exceed. See v4.5.1 CI flake: "No space left on device" mid-test.
+      - name: Free disk space (Linux only)
+        if: runner.os == 'Linux'
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: false
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v1-rust-test
+
+      - name: Run tests
+        env:
+          # Match macOS/Linux's 8 MB thread-stack default; Windows MSVC's 1 MB
+          # default overflows async-heavy tests with STATUS_ACCESS_VIOLATION.
+          RUST_MIN_STACK: "8388608"
+        # `test-transport` only exposes test hooks and gates the MCP
+        # transport suites (mcp_server_test, report_savings_test, ...); it
+        # adds no dependencies, so this is a superset of the plain run.
+        run: cargo test --workspace --locked --features test-transport
+
+      - name: Test Windows Cargo upgrades
+        if: runner.os == 'Windows'
+        env:
+          TOKENSAVE_TEST_EXE: target/debug/tokensave.exe
+        run: python tests/windows_cargo_upgrade_test.py
+
+  test-macos:
+    name: Test macOS
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
+    # Use the Intel pool after repeated timeouts in the hosted arm64 queue.
+    # An unassigned macOS job must not mask Windows or Linux failures.
+    runs-on: macos-15-intel
+    steps: *workspace-test-steps
+
+  clippy:
+    name: Clippy
+    needs: changes
+    if: needs.changes.outputs.clippy == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked
+
+  msrv:
+    name: MSRV
+    needs: changes
+    if: needs.changes.outputs.check == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.95.0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace --locked
+
+  fmt:
+    name: Format
+    needs: changes
+    if: needs.changes.outputs.fmt == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  # The test job builds only the default `full` set, so code that silently
+  # assumes a `full`-only language goes unnoticed in smaller builds (#586).
+  features:
+    name: Feature tiers
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v1-rust-features
+      - name: Test lite
+        run: cargo test --workspace --locked --no-default-features --features lite
+      - name: Check medium
+        run: cargo check --workspace --all-targets --locked --no-default-features --features medium
+
+  pi-extension:
+    name: Pi extension and Kilo plugin
+    needs: changes
+    if: needs.changes.outputs.pi == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # --experimental-strip-types needs Node >= 22.6. '22' resolves to the
+          # newest 22.x, which always satisfies that floor; pinning '22.6' would
+          # freeze an older patch line instead of enforcing the minimum.
+          node-version: '22'
+      - run: node --experimental-strip-types --test tests/pi_extension_test.mjs
+      - run: node --experimental-strip-types --test tests/kilo_plugin_test.mjs
+
+  # Synthetic traces only: no model calls, no tokensave binary (#948).
+  agent-bench:
+    name: Agent benchmark harness
+    needs: changes
+    if: needs.changes.outputs.agent_bench == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s scripts/agent-bench -v
+
+  # Synthetic provider responses only: no model calls, no tokensave binary
+  # (#797). The harness needs POSIX process groups and Python 3.11+.
+  caveman-bench:
+    name: Caveman benchmark harness
+    needs: changes
+    if: needs.changes.outputs.caveman_bench == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -B -m unittest discover -s scripts/caveman_bench -p 'test_*.py' -v
+
+  # Single required check. A skipped matrix job reports under its unexpanded
+  # name (`Test ${{ matrix.name }}`), so per-platform checks can't be required.
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs: [changes, test, test-macos, clippy, msrv, fmt, features, pi-extension, agent-bench, caveman-bench]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if a gated job failed
+        # Only 'failure' is fatal: GitHub macOS runners frequently fail to
+        # allocate and the Test macOS job ends 'cancelled' (documented flake),
+        # which would otherwise turn this aggregate red for non-code reasons.
+        # Run-level cancellation (#883) cancels this job too, so it never
+        # reports success for a cancelled run.
+        if: contains(needs.*.result, 'failure')
+        run: exit 1
