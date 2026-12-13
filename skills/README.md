@@ -29,6 +29,25 @@ own `SKILL.md` instructs fetching component source live from
 reactbits.dev's registry on every use, specifically because the registry
 updates independently of any static copy.
 
+## Originally-authored skills (dev tooling)
+
+The four below are **not vendored third-party content** — they're skills
+written from scratch for this repo that teach how to use a tool, so the
+licensing question above doesn't apply to them the same way (no third-party
+code is copied; each just documents install/usage of the named project):
+
+| Skill | Wraps |
+|---|---|
+| `awesome-lists` | sindresorhus/awesome — finds a curated resource list for a topic |
+| `awesome-mcp-servers-finder` | punkpeye/awesome-mcp-servers — finds an existing MCP server for a service |
+| `llm-lingua` | microsoft/LLMLingua — prompt compression via the `llmlingua` pip package |
+| `llama-cpp-local` | ggml-org/llama.cpp — build/run local LLM inference + an OpenAI-compatible server |
+
+None of these four are MCP servers themselves (see
+[`../catalog/dev-tooling-mcp.md`](../catalog/dev-tooling-mcp.md) for why);
+packaging them as skills was the way to make them usable from a Claude
+session at all.
+
 ## Install
 
 ```bash

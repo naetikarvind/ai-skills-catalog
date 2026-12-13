@@ -16,10 +16,12 @@ MCP manifest and is registered portably (no local paths/secrets needed).
 These four are what `install.sh` registers with the `claude` CLI, and what's
 mirrored into Claude Desktop's and Antigravity's own `mcpServers` config.
 
-## Not MCP servers — reference material or libraries only
+## Not MCP servers — but installed as skills instead
 
 These were part of the same original list but aren't something you "install"
-as a server:
+as a server. Each is instead wrapped as an originally-authored Claude Code
+skill (in `../skills/`, not vendored third-party code) that documents how to
+use it:
 
 - **[awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers)** —
   a curated Markdown list of *other* MCP servers. Nothing to run.
