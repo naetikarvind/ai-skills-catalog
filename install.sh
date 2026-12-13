@@ -47,6 +47,15 @@ claude mcp add browser-use -s user -- uvx browser-use --cli-mcp || true
 claude mcp add markitdown -s user -- uvx markitdown-mcp || true
 claude mcp add rea -s user -- npx -y rea-agents mcp || true
 
+if command -v python3 >/dev/null 2>&1; then
+  echo "==> Registering the same 4 dev-tooling servers in Claude Desktop / Antigravity (if installed)"
+  python3 "$SRC/mcp/install_desktop_servers.py" || true
+else
+  echo "==> python3 not found — skipping Claude Desktop/Antigravity config merge."
+  echo "    Claude Code is still registered. See mcp/install_desktop_servers.py to add"
+  echo "    repomix/browser-use/markitdown/rea to those apps' own config files by hand."
+fi
+
 echo
 echo "==> Done."
 echo "    - Skills installed to: $SKILLS_DIR"

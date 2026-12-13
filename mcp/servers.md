@@ -29,7 +29,27 @@ service requires an account — that's expected and happens outside this repo.
 The last four are general dev-tooling servers (outside the original UI/UX/
 React/backend scope); see
 [`../catalog/dev-tooling-mcp.md`](../catalog/dev-tooling-mcp.md) for what
-each does and why a fifth candidate (`tokensave`) was deliberately left out.
+each does.
+
+### Also registered in Claude Desktop and Antigravity
+
+The four dev-tooling servers (`repomix`, `browser-use`, `markitdown`, `rea`)
+are general-purpose enough to be useful outside Claude Code too. After the
+`claude mcp add` calls above, `install.sh` also runs
+[`mcp/install_desktop_servers.py`](install_desktop_servers.py), which merges
+those same four into:
+
+- Claude Desktop's own config (`claude_desktop_config.json` — macOS/Windows/
+  Linux paths all handled)
+- Antigravity's own config (`~/.gemini/antigravity/mcp_config.json`)
+
+only if that app's config file already exists on the machine (so an app
+that isn't installed never gets a new file created for it), and only adds
+server names that aren't already present — it never touches or removes an
+existing entry. The other five servers above (`motionsites`, `onepagelove`,
+`openart`, `kittl`, `playwright`) are Claude-Code-specific and aren't part
+of this merge. See `dev-tooling-mcp.md` for why a fifth candidate
+(`tokensave`) was deliberately left out of all of this.
 
 ## Machine-specific (not auto-installed — shown here as a template only)
 
