@@ -1,52 +1,75 @@
 # Vendored Skills
 
-The four skills below are copied here in full (not just described) because
-each one carries its own bundled `LICENSE`/`LICENSE.txt` that explicitly
-permits redistribution (MIT or Apache-2.0), with the original notice kept
-intact:
+Every skill below is copied here in full because its license permits
+redistribution — either a bundled `LICENSE` file, an explicit `license:`
+field in its own `SKILL.md` frontmatter, or (for most of them) a
+`metadata.github-repo` pointer in the frontmatter to the upstream repo it
+was installed from, whose own root `LICENSE` was checked directly.
 
-| Skill | License | Source |
-|---|---|---|
-| `canvas-design` | Apache-2.0 | Anthropic's public skills examples — https://github.com/anthropics/skills |
-| `theme-factory` | Apache-2.0 | Anthropic's public skills examples — https://github.com/anthropics/skills |
-| `design-how-build-design-system` | MIT | bundled with the skill, author Arlan Marat |
-| `design-how-token-mapping` | MIT | bundled with the skill, author Arlan Marat |
+## By source
 
-## Why not every skill on the device?
+**[emilkowalski/skills](https://github.com/emilkowalski/skills)** (MIT) — 21 skills:
+`animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`,
+`apple-design`, `ask-emil`, `ask-sonner`, `break-ui`, `choreograph`,
+`emil-design-eng`, `find-animation-opportunities`, `fix-layout-shift`,
+`gestures`, `improve-animations`, `learn-taste`, `mobile-native`,
+`pick-ui-library`, `prototype`, `remove-animations`, `review-animations`,
+`write-swift`
 
-This device had ~80 other skills active (`react-bits`, `radix-ui-design-system`,
-`backend-architect`, `api-design-principles`, and most of the rest cataloged
-in `../catalog/`). None of them ship a license file or any author/source
-attribution, so their redistribution terms are unknown. Copying unlicensed
-third-party content into a new public repo isn't something this repo does —
-so those stay as **catalog descriptions only** (what they do, how to invoke
-them), not vendored file copies. If you hold the rights to any of them and
-want them added here with a license attached, that's a deliberate, separate
-addition — not something to bulk-copy by default.
+**[sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills)** (MIT) — 41 skills:
+`api-and-interface-design`, `api-design-principles`, `api-endpoint-builder`,
+`api-patterns`, `api-rate-limit-handler`, `api-security-best-practices`,
+`architecture-decision-records`, `architecture-patterns`,
+`auth-implementation-patterns`, `backend-architect`,
+`backend-dev-guidelines`, `c4-architecture-c4-architecture`,
+`canvas-design`, `codebase-design`, `composition-patterns`,
+`cqrs-implementation`, `dashboard-design`, `database-design`,
+`ddd-context-mapping`, `ddd-strategic-design`, `ddd-tactical-patterns`,
+`design-how-build-design-system`, `design-how-token-mapping`,
+`design-thinking`, `domain-driven-design`, `event-sourcing-architect`,
+`event-store-design`, `graphql-schema`, `high-end-visual-design`,
+`microservices-patterns`, `mobile-design`, `openapi-spec-generation`,
+`radix-ui-design-system`, `saga-orchestration`, `senior-architect`,
+`software-architecture`, `stitch-ui-design`, `ui-a11y`,
+`ui-from-screenshot`, `ui-review`, `ui-states`, `ui-ux-pro-max`,
+`write-design-md`
 
-`react-bits` specifically is designed to *never* be vendored statically: its
-own `SKILL.md` instructs fetching component source live from
-reactbits.dev's registry on every use, specifically because the registry
-updates independently of any static copy.
+**[pbakaus/impeccable](https://github.com/pbakaus/impeccable)** (Apache-2.0) — 1 skill: `impeccable`
 
-## Originally-authored skills (dev tooling)
+**[microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)** (Apache-2.0) — 1 skill: `playwright-cli`
 
-The four below are **not vendored third-party content** — they're skills
-written from scratch for this repo that teach how to use a tool, so the
-licensing question above doesn't apply to them the same way (no third-party
-code is copied; each just documents install/usage of the named project):
+**No upstream repo tracked, but the skill's own frontmatter carries
+`license: MIT` directly** (`metadata.author: three-agent-skills`) — 2 skills:
+`r3f-best-practices`, `three-best-practices`
 
-| Skill | Wraps |
-|---|---|
-| `awesome-lists` | sindresorhus/awesome — finds a curated resource list for a topic |
-| `awesome-mcp-servers-finder` | punkpeye/awesome-mcp-servers — finds an existing MCP server for a service |
-| `llm-lingua` | microsoft/LLMLingua — prompt compression via the `llmlingua` pip package |
-| `llama-cpp-local` | ggml-org/llama.cpp — build/run local LLM inference + an OpenAI-compatible server |
+**Originally authored for this repo** (not third-party, see
+[`../catalog/dev-tooling-mcp.md`](../catalog/dev-tooling-mcp.md)) — 4 skills:
+`awesome-lists`, `awesome-mcp-servers-finder`, `llm-lingua`, `llama-cpp-local`
 
-None of these four are MCP servers themselves (see
-[`../catalog/dev-tooling-mcp.md`](../catalog/dev-tooling-mcp.md) for why);
-packaging them as skills was the way to make them usable from a Claude
-session at all.
+**70 skills total carry a verified permissive license and are vendored
+here in full.**
+
+## Not vendored — no license or attribution found
+
+These 3D/WebGL skills carry no `github-repo` frontmatter pointer, no
+bundled `LICENSE`, and no `license:` field, so their redistribution terms
+are unknown:
+
+`aframe-webxr`, `animated-component-libraries`, `babylonjs-engine`,
+`blender-web-pipeline`, `lightweight-3d-effects`, `pixijs-2d`,
+`playcanvas-engine`, `react-three-fiber`, `spline-interactive`,
+`substance-3d-texturing`, `threejs-webgl`, `web3d-integration-patterns`
+
+They stay **catalog-described only** (what they do, how to invoke them) —
+see [`../catalog/react-component-libraries.md`](../catalog/react-component-libraries.md).
+If you hold the rights to any of these and want them added with a license
+attached, that's a deliberate, separate addition, not a bulk-copy.
+
+`react-bits` is a 13th case, excluded on purpose rather than for a licensing
+reason: its own `SKILL.md` instructs fetching component source live from
+reactbits.dev's registry on every use, specifically because that registry
+updates independently of any static copy — vendoring it would make it
+stale by design.
 
 ## Install
 
@@ -54,5 +77,5 @@ session at all.
 bash ../install.sh
 ```
 
-copies this whole folder into `~/.claude/skills/` (or `$CLAUDE_SKILLS_DIR` if
-set).
+copies this whole folder into `~/.claude/skills/` (or `$CLAUDE_SKILLS_DIR`
+if set).

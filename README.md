@@ -25,13 +25,16 @@ CLI, in one run. Restart your Claude session afterward to pick them up.
 
 ## What's actually in this repo
 
-- **`skills/`** — eight skills vendored **in full**, each one carrying an
-  explicit license (MIT/Apache-2.0) that permits redistribution, or
-  originally authored for this repo. See
-  [`skills/README.md`](skills/README.md) for exactly which, and why the
-  other ~80 skills seen on the source device are *not* bundled here
-  (no license/attribution found on them — see that file for the full
-  reasoning).
+- **`skills/`** — 70 skills vendored **in full**: most carry a
+  `metadata.github-repo` frontmatter pointer to a public, permissively
+  licensed source repo (`emilkowalski/skills`, `sickn33/agentic-awesome-skills`,
+  `pbakaus/impeccable`, `microsoft/playwright-cli` — all MIT or Apache-2.0,
+  checked at each repo's own root `LICENSE`), two carry an explicit
+  `license: MIT` field directly in their own frontmatter, and 4 were
+  originally authored for this repo. A further 13 skills on the source
+  device (mostly 3D/WebGL ones, e.g. `threejs-webgl`, `react-three-fiber`)
+  carry no license or attribution anywhere and stay catalog-only. See
+  [`skills/README.md`](skills/README.md) for the full breakdown by source.
 - **`vendored-tools/`** — full upstream source (pinned to a commit, no
   `.git` history) for the nine dev-tooling projects behind the catalog
   entries and skills above, kept as a reference snapshot rather than
@@ -56,14 +59,15 @@ CLI, in one run. Restart your Claude session afterward to pick them up.
 
 ## Why not vendor everything?
 
-Most of a Claude session's active skills/connectors are either (a) live
-MCP connections or account-level plugins with no portable "file" at all, or
-(b) skill content with no bundled license or attribution, so their
-redistribution terms are unknown. Bulk-copying unlicensed third-party
-content into a public repo isn't something this repo does by default — only
-the four skills with an explicit permissive license are vendored as real
-files; everything else is documented, not copied. See
-[`skills/README.md`](skills/README.md) for the specifics.
+Most of a Claude session's active connectors are live MCP connections or
+account-level plugins with no portable "file" at all. Of the skills, a
+small remainder carry no bundled license, no `license:` frontmatter field,
+and no traceable source repo — their redistribution terms are unknown.
+Bulk-copying unlicensed third-party content into a public repo isn't
+something this repo does by default — only skills with a verified
+permissive license (directly on the skill, or on the repo it's tracked
+back to) are vendored as real files; everything else is documented, not
+copied. See [`skills/README.md`](skills/README.md) for the specifics.
 
 ## Scope note
 
